@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Missão Direitos Humanos - Campanha Global</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body { margin:0; font-family: Arial; }
+
+#map { height:100vh; }
+
+#ui {
+position:absolute;
+top:10px;
+left:10px;
+background:rgba(0,0,0,0.9);
+color:white;
+padding:15px;
+width:340px;
+z-index:1000;
+border-radius:10px;
+}
+
+button {
+width:100%;
+margin-top:5px;
+padding:8px;
+border:none;
+background:#22c55e;
+cursor:pointer;
+}
+
+.locked { background:gray; }
+
+#overlay {
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:none;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:2000;
+}
+
+#overlay img {
+max-width:80%;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div id="overlay">
+<img id="img">
+<p id="textoOverlay" style="color:white; max-width:600px; text-align:center;"></p>
+<button onclick="fecharOverlay()">Continuar</button>
+</div>
+
+<div id="ui">
+<h3>🌍 Campanha Global</h3>
+<div id="historia">Você foi convocado pela ONU para investigar crises globais.</div>
+<div id="texto">Escolha sua primeira missão.</div>
+<div id="botoes"></div>
+<p>Pontos: <span id="score">0</span></p>
+<p>Missão atual: <span id="missaoAtual">Nenhuma</span></p>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+// MAPA
+let map = L.map('map').setView([20,0],2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+let score = 0;
+let etapa = 0;
+
+// MISSÕES EM CAMPANHA
+const campanha = [
+
+{
+nome:"Síria",
+coords:[34,38],
+historia:"Uma guerra civil devastou o país e milhões fugiram.",
+pergunta:"Qual ação é mais adequada?",
+op:["Ignorar","Acolher refugiados","Fechar fronteiras"],
+c:1,
+img:"https://images.unsplash.com/photo-1524492449090-1c6e92d3d0e9"
+},
+
+{
+nome:"Ucrânia",
+coords:[49,32],
+historia:"Conflito afeta energia global.",
+pergunta:"Impacto principal:",
+op:["Cultural","Econômico global","Turismo"],
+c:1,
+img:"https://images.unsplash.com/photo-1581092335397-9fa3411087d7"
+},
+
+{
+nome:"Sudão",
+coords:[15,30],
+historia:"Crise humanitária crescente.",
+pergunta:"Consequência:",
+op:["Migração","Turismo","Tecnologia"],
+c:0,
+img:"https://images.unsplash.com/photo-1518544889283-5b21d6c96f41"
+}
+
+];
+
+// CRIA MARCADORES
+campanha.forEach((m,i)=>{
+
+let marker = L.marker(m.coords).addTo(map);
+
+marker.on("click", ()=>{
+
+if(i !== etapa){
+alert("Missão bloqueada! Siga a ordem da campanha.");
+return;
+}
+
+iniciarMissao(i);
+
+});
+
+});
+
+// MISSÃO
+function iniciarMissao(i){
+
+let m = campanha[i];
+
+document.getElementById("missaoAtual").innerText = m.nome;
+document.getElementById("historia").innerText = m.historia;
+document.getElementById("texto").innerText = m.pergunta;
+
+let botoes = document.getElementById("botoes");
+botoes.innerHTML = "";
+
+m.op.forEach((op,index)=>{
+
+let btn = document.createElement("button");
+btn.innerText = op;
+
+btn.onclick = ()=>{
+
+if(index===m.c){
+score+=10;
+mostrarOverlay(m.img,"✔ Decisão correta!");
+etapa++;
+}else{
+score-=5;
+mostrarOverlay(m.img,"❌ Decisão inadequada!");
+}
+
+document.getElementById("score").innerText = score;
+
+if(etapa >= campanha.length){
+setTimeout(()=>{
+alert("🎉 Você concluiu a campanha global!");
+},500);
+}
+
+};
+
+botoes.appendChild(btn);
+
+});
+
+}
+
+// OVERLAY
+function mostrarOverlay(img,texto){
+
+document.getElementById("overlay").style.display="flex";
+document.getElementById("img").src=img;
+document.getElementById("textoOverlay").innerText=texto;
+
+}
+
+function fecharOverlay(){
+document.getElementById("overlay").style.display="none";
+document.getElementById("texto").innerText="Escolha a próxima missão.";
+document.getElementById("botoes").innerHTML="";
+}
+
+</script>
+
+</body>
+</html>
